@@ -1121,7 +1121,8 @@ const GD={alkane:'has only C–C single bonds (and C–H bonds).',alkene:'has a 
 const CONF={alkane:['alkene','alkyne','aromatic','halide'],alkene:['alkane','alkyne','aromatic','alcohol'],alkyne:['alkene','alkane','aromatic'],halide:['alkane','alcohol','amine'],aromatic:['alkene','alkane','alkyne'],alcohol:['ether','acid','aldehyde','ketone','amine'],ether:['alcohol','ester','ketone','aldehyde'],aldehyde:['ketone','acid','ester','alcohol'],ketone:['aldehyde','ester','acid','ether'],acid:['ester','aldehyde','alcohol','amide'],ester:['acid','ether','ketone','amide'],amine:['amide','alcohol','ether'],amide:['amine','acid','ester','aldehyde']};
 const GRP_R={alkane:['alkane'],alkene:['alkene'],alkyne:['alkyne'],halide:['halo'],aromatic:['arene'],alcohol:['alcohol','alcohol','alcohol3'],ether:['ether'],aldehyde:['aldehyde'],ketone:['ketone'],acid:['acid'],ester:['ester'],amine:['amine1','amine2','amine3'],amide:['amide1','amide2','amide3']};
 function bag(list){let b=[],last=null;return ()=>{if(!b.length){b=shuf(list);if(b[b.length-1]===last&&b.length>1)b.unshift(b.pop())}last=b.pop();return last}}
-const spotBag=bag(Object.keys(GN)),nameBag=bag(['alkane','alkene','alkyne','halo','alcohol','alcohol3','ether','aldehyde','ketone','acid','ester','amine1','amine2','amine3','amide1','amide2','amide3']),clsBag=bag(['alcohol','alcohol3','amine1','amine2','amine3','amide1','amide2','amide3']),propsBag=bag(['bp','imf','sol','imf']),reactBag=bag(['ox1ald','ox1acid','ox2','ox3','ester','hydrolysis','hydrogenation','hydration','reduction','amide','neutral','amineHCl']);
+let ddKind='';function ddKB(l){const f=bag(l);return()=>(ddKind=f())}
+const spotBag=ddKB(Object.keys(GN)),nameBag=ddKB(['alkane','alkene','alkyne','halo','alcohol','alcohol3','ether','aldehyde','ketone','acid','ester','amine1','amine2','amine3','amide1','amide2','amide3']),clsBag=ddKB(['alcohol','alcohol3','amine1','amine2','amine3','amide1','amide2','amide3']),propsBag=ddKB(['bp','imf','sol','imf']),reactBag=ddKB(['ox1ald','ox1acid','ox2','ox3','ester','hydrolysis','hydrogenation','hydration','reduction','amide','neutral','amineHCl']);
 function structHTML(s,style,scale){const m=bd(s);if(style==='condensed')return `<div class="condensed" aria-label="Condensed structure">${condHTML(m)}</div>`;if(style==='cond2d')return condensed2D(m,{scale:scale||1});return svgMol(m,{scale:scale||1})}
 function structStyle(){const v=state.style;if(v!=='mixed')return v;const r=Math.random();return r<.42?'skeletal':r<.7?'condensed':'cond2d'}
 function optSVG(s){return svgMol(bd(s),{scale:.9,pad:16})}
@@ -1415,8 +1416,8 @@ function medFact(mol,sel){const tags=mol.tags.map(t=>`<span class="medtag">${MTA
  return `<div class="factcard"><div class="fc-title">💡 Fun fact: ${esc(mol.name)}</div><div class="fc-tags">${tags}</div><p class="fc-fact">${esc(mol.fact)}</p><div class="fc-key">${sel.map(s=>`${medChip(s)} ${MGN[s.g]}`).join('<span class="fc-sep"></span>')}</div></div>`}
 function genMed(){const mol=medPick();const sel=medSelect(mol);const pic=`<div class="medhead"><b>${esc(mol.name)}</b><span>${esc(mol.use)}</span></div><div class="struct medstruct">${drawMed(mol,sel,{alt:mol.name+' with labeled groups'})}</div>`;const wide=pic.includes('medmol wide');
  const pic2=wide?pic.replace('struct medstruct','struct medstruct scrolly')+'<p class="scrollnote">↔ Big molecule: swipe sideways to see all of it</p>':pic;const which=sel.length>=2&&Math.random()<.4;
- if(which){const t=pickOne(sel);return {kind:'med',noLetters:true,html:`<p class="prompt">Which label marks the <u>${MGN[t.g].toLowerCase()}</u> group?</p>${pic2}`,options:sel.map(s=>({key:s.L,html:`<span class="medopt">${medChip(s)} Label ${s.L}</span>`})),answer:t.L,hint:`You are looking for a group that ${MGD[t.g]}`,why:`Label ${t.L} is the ${MGN[t.g].toLowerCase()}: it ${MGD[t.g]}`+medFact(mol,sel),cols:sel.length}}
- const t=pickOne(sel);const ds=shuf(MCONF[t.g]||[]).filter(x=>x!==t.g).slice(0,3);const pool=shuf(Object.keys(MGN).filter(x=>x!==t.g&&!ds.includes(x)));while(ds.length<3)ds.push(pool.pop());
+ if(which){const t=pickOne(sel);ddKind='label.'+t.g;return {kind:'med',noLetters:true,html:`<p class="prompt">Which label marks the <u>${MGN[t.g].toLowerCase()}</u> group?</p>${pic2}`,options:sel.map(s=>({key:s.L,html:`<span class="medopt">${medChip(s)} Label ${s.L}</span>`})),answer:t.L,hint:`You are looking for a group that ${MGD[t.g]}`,why:`Label ${t.L} is the ${MGN[t.g].toLowerCase()}: it ${MGD[t.g]}`+medFact(mol,sel),cols:sel.length}}
+ const t=pickOne(sel);ddKind='group.'+t.g;const ds=shuf(MCONF[t.g]||[]).filter(x=>x!==t.g).slice(0,3);const pool=shuf(Object.keys(MGN).filter(x=>x!==t.g&&!ds.includes(x)));while(ds.length<3)ds.push(pool.pop());
  return {kind:'med',noLetters:true,html:`<p class="prompt">What functional group is highlighted at ${medChip(t)}?</p>${pic2}`,options:shuf([t.g,...ds]).map(o=>({key:o,html:MGN[o]})),answer:t.g,hint:MHINT[t.g]||'Look at which atoms are inside the highlight.',why:`Label ${t.L} is the ${MGN[t.g].toLowerCase()}: it ${MGD[t.g]}`+medFact(mol,sel),cols:2}}
 
 /* ===== Challenge-level generators ===== */
@@ -1443,14 +1444,14 @@ function blitzStart(){BLITZ.on=true;BLITZ.score=0;BLITZ.n=0;BLITZ.streak=0;BLITZ
  BLITZ.timer=setInterval(blitzTick,100);blitzNext()}
 function blitzTick(){const left=Math.max(0,BLITZ.end-Date.now());const f=$('bzFill');if(!f){blitzStop();return}
  f.style.width=(left/(BLITZ.len*10))+'%';f.classList.toggle('low',left<10000);$('bzSec').textContent=Math.ceil(left/1000);if(left<=0)blitzFinish()}
-function blitzGen(){const g=pickOne(['spot','spot','classify','name','name','med']);let q;
- if(g==='med'){for(let i=0;i<20;i++){q=genMed();if(!q.options.some(o=>/^[ABC]$/.test(o.key)))break}}else q=GEN[g]();q.btype=g;return q}
+function blitzGen(){const g=pickOne(['spot','spot','classify','name','name','med']);let q;ddKind='';
+ if(g==='med'){for(let i=0;i<20;i++){q=genMed();if(!q.options.some(o=>/^[ABC]$/.test(o.key)))break}}else q=GEN[g]();q.btype=g;try{q.ddItem='blitz.'+g+'.'+(ddKind||'q')}catch(e){}return q}
 function blitzNext(){if(!BLITZ.on)return;let q;try{q=blitzGen()}catch(e){console.error(e);q=genSpot()}BLITZ.q=q;BLITZ.lock=false;
  const opts=`<div class="options cols2 bz-opts${q.struct?' struct-opts':''}">${q.options.map(o=>`<button type="button" class="option" data-key="${esc(o.key)}"><span class="opt-body">${o.html}</span></button>`).join('')}</div>`;
  $('bzQ').innerHTML=`<div class="bz-q">${q.html}</div>${opts}`;
  $('bzQ').querySelectorAll('.option').forEach(b=>b.onclick=()=>blitzAnswer(b))}
 function blitzAnswer(b){if(BLITZ.lock||!BLITZ.on)return;BLITZ.lock=true;const q=BLITZ.q;BLITZ.n++;const ok=b.dataset.key===q.answer;
- try{if(window.ddTrack){const m=MODES.find(x=>x.id===q.btype);ddTrack({game:'functionalgroups',course:'3B',mode:'Blitz',topic:m?m.title:q.btype,correct:ok})}}catch(e){}
+ try{if(window.ddTrack){const m=MODES.find(x=>x.id===q.btype);ddTrack({game:'functionalgroups',course:'3B',mode:'Blitz',topic:m?m.title:q.btype,correct:ok,item:q.ddItem||('blitz.'+q.btype),pick:ok?0:1,key:0,ver:'out1'})}}catch(e){}
  $('bzQ').querySelectorAll('.option').forEach(x=>{x.disabled=true;if(x.dataset.key===q.answer)x.classList.add('right')});
  if(ok){BLITZ.score++;BLITZ.streak++;if(BLITZ.streak%5===0){BLITZ.score++;toast('🔥 '+BLITZ.streak+' in a row! +1 bonus')}mascot('happy',600)}
  else{b.classList.add('wrong');BLITZ.streak=0;mascot('hmm',900);const ans=q.options.find(o=>o.key===q.answer);BLITZ.miss.push({what:q.btype==='name'?'':(q.sname||''),ans:ans?ans.html:q.answer,type:q.btype})}
@@ -1511,7 +1512,7 @@ function rkPickMass(){for(let g=0;g<200;g++){const B=pickOne(RK_MASS);const p=sh
   let ok=true;for(let i=0;i<2;i++){if(s[i+1].bp-s[i].bp<15||RK_T[s[i+1].t]<=RK_T[s[i].t])ok=false}if(ok)return {band:B.band,p}}return null}
 const fmt=v=>(v<0?'−'+Math.abs(v):String(v))+' °C';
 const solTxt=v=>v===Infinity?'mixes completely':v<0.01?'almost insoluble':v+' g per 100 mL';
-const rkBag=bag(['mass','mass','chain','branch','sol','sol']);
+const rkBag=ddKB(['mass','mass','chain','branch','sol','sol']);
 function genRank(){const k=rkBag();
  const head=t=>`<p class="prompt">${t}</p>`;
  if(k==='mass'){const r=rkPickMass();const items=r.p;const o=rkOptions(items,x=>x.bp,true);
@@ -1589,7 +1590,7 @@ function isoPair(kind){const L=kind==='pos'?ISO_POS:kind==='chain'?ISO_CHAIN:kin
 function isoDraw(s,style){return `<div class="isocard">${structHTML(s,style)}</div>`}
 const ISO_TYPE={pos:'Position isomers',chain:'Chain isomers',fg:'Functional group isomers'};
 const ISO_TWHY={pos:'The carbon chain and the functional group are the same; only the position of the functional group changes.',chain:'The functional group is the same, but the carbon skeleton is different (a different longest chain or different branching).',fg:'The atoms are the same, but they are connected into different functional groups.'};
-const isoBag=bag(['rel','rel','rel','type','type','pick']),relBag=bag(['same','pos','chain','fg','not','not']),typeBag=bag(['pos','chain','fg']);
+const isoBag=ddKB(['rel','rel','rel','type','type','pick']),relBag=bag(['same','pos','chain','fg','not','not']),typeBag=bag(['pos','chain','fg']);
 function genIso(){const k=isoBag();
  const twoStyles=()=>{const a=pickOne(['skeletal','condensed','cond2d']);return [a,Math.random()<.5?a:pickOne(['skeletal','condensed','cond2d'].filter(x=>x!==a))]};
  if(k==='rel'){const r=relBag();const pair=r==='same'?isoSame():isoPair(r);if(!pair)return genIso();const [sa,sb]=twoStyles();
@@ -1791,7 +1792,7 @@ function nextQ(){rollMode();if(state.mode!=='blitz'&&BLITZ.on)blitzStop();$('pra
  const bz=state.mode==='blitz';$('refBtn').classList.toggle('hidden',bz);$('refPop').classList.add('hidden');['btnRow','hintBox','feedback'].forEach(id=>$(id).classList.toggle('hidden',bz));$('nextBtn').classList.toggle('hidden',bz);$('levelRow').classList.toggle('hidden',!['name','match'].includes(state.mode));
  if(bz){$('modeTitle').textContent='⚡ Blitz';$('styleRow').classList.add('hidden');$('medRow').classList.add('hidden');$('progressLabel').textContent='60 seconds • mixed questions • tap to answer';blitzEnter();return}
  if(state.mode==='exam'){examEnter();return}
- let q;try{q=GEN[state.mode]()}catch(e){console.error(e);q=GEN[state.mode]()}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
+ let q;ddKind='';try{q=GEN[state.mode]()}catch(e){console.error(e);ddKind='';q=GEN[state.mode]()}try{q.ddItem=state.mode+'.'+(q.challenge?'challenge':(ddKind||'q'))}catch(e){}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
  $('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;$('styleRow').classList.toggle('hidden',!['spot','classify','name','props'].includes(state.mode));$('medRow').classList.toggle('hidden',state.mode!=='med');
  const grid=`<div class="options cols${q.cols||2}${q.struct?' struct-opts':''}" role="group" aria-label="Answer choices">${q.options.map((o,i)=>`<button type="button" class="option" data-key="${esc(o.key)}" aria-pressed="false">${q.noLetters?'':`<span class="opt-letter">${'ABCD'[i]}</span>`}<span class="opt-body">${o.html}</span></button>`).join('')}</div>`;
  $('questionArea').innerHTML=q.html+grid;
@@ -1810,7 +1811,7 @@ function examAnswer(item,correct,info){
  updateStats()}
 function updateStats(){$('correct').textContent=state.correct;$('streak').textContent=state.streak;$('assisted').textContent=state.assisted}
 function ddLog(ok){try{const q=state.q;if(!q||q.ddLogged||!window.ddTrack)return;q.ddLogged=1;const m=MODES.find(x=>x.id===state.mode);
- ddTrack({game:'functionalgroups',course:'3B',mode:'Practice',topic:m?m.title+(q.challenge?' (Challenge)':''):state.mode,correct:!!ok,tries:ok||!q.firstSlip?'':'slip:'+q.firstSlip,slip:ok?'':(q.firstSlip||'')});}catch(e){}}
+ ddTrack({game:'functionalgroups',course:'3B',mode:'Practice',topic:m?m.title+(q.challenge?' (Challenge)':''):state.mode,correct:!!ok,tries:ok||!q.firstSlip?'':'slip:'+q.firstSlip,slip:ok?'':(q.firstSlip||''),item:q.ddItem||state.mode,pick:ok?0:(state.revealed?3:1),key:0,ver:'out1'});}catch(e){}}
 /* ===== named mistakes ("slips") for the Game Stats sheet ===== */
 const FAMRX=[['carboxylic acid',/oic acid$|ic acid$/],['ester',/oate$|ate$/],['amide',/amide$/],['amine',/amine$/],['aldehyde',/al$|aldehyde/],['ketone',/one$/],['alcohol',/ol$/],['ether',/ether$|oxy/],['alkyne',/yne$/],['alkene',/ene$/],['alkane',/ane$/]];
 const famOf=n=>{n=String(n).toLowerCase().replace(/\s*\(.*\)\s*$/,'');const f=FAMRX.find(([,rx])=>rx.test(n));return f?f[0]:''};
