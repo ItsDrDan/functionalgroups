@@ -18,6 +18,7 @@ button,select,input{font:inherit;color:inherit}
 .hero .subtitle{margin:0;color:var(--muted);font-size:15px}
 .badge{display:inline-block;background:#f1ece2;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
 .hero-emoji{width:136px;height:150px;flex:none;filter:drop-shadow(0 4px 6px #0002)}.hero-emoji svg{width:100%;height:100%;display:block}.mascot.pop svg{animation:aquapop .55s ease}@keyframes aquapop{0%{transform:scale(1)}35%{transform:scale(1.14) rotate(-4deg)}70%{transform:scale(.97) rotate(3deg)}100%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.mascot.pop svg{animation:none}}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.howto-row>details.directions{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:55px;border-radius:18px;white-space:nowrap}
 details.directions{margin:10px 0;padding:0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f6f2ff,#f0f8ff);box-shadow:0 4px 0 #9fb6e833,0 8px 16px #26343c0d}
 details.directions>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;display:flex;justify-content:space-between;align-items:center;min-height:48px;border-radius:16px}
 details.directions>summary::-webkit-details-marker{display:none}
@@ -839,6 +840,7 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
 <!--FBX:END-->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
 /* Per-choice "why" feedback from the shared question bank (itsdrdan.github.io/questionbank/whys.js).
@@ -852,7 +854,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <section class="hero"><div><span class="badge">🧪 Hydrocarbons to Amides • ItsDrDan • CHEM 3B</span>
 <h1><span class="a">Organic</span> <span class="b">Origins</span></h1>
 <p class="subtitle">Spot, name and draw organic compounds, then explain their properties.</p></div><div class="hero-emoji mascot" id="mascot" role="img" aria-label="Carby, the carbon-atom mascot"></div></section>
-<details class="directions" id="howTo"><summary id="howToTitle">📘 How to play <span class="sum-hint">Tap to open</span></summary>
+<div class="howto-row"><details class="directions" id="howTo"><summary id="howToTitle">📘 How to play <span class="sum-hint">Tap to open</span></summary>
 <div class="howto">
 <div class="ht-step"><span class="ht-num">1</span><b>Pick a tile</b><span>Then tick the topics you want.</span></div>
 <div class="ht-step"><span class="ht-num">2</span><b>Tap an answer</b><span>Then press <em>Check Answer</em>.</span></div>
@@ -860,7 +862,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <div class="ht-step"><span class="ht-num">4</span><b>Level up</b><span>Earn XP, streaks and badges.</span></div>
 </div>
 <div class="ht-extras"><span>🏆 <b>Challenge:</b> branched names in Name It &amp; Draw It</span><span>⚡ <b>Blitz:</b> 60-second speed round</span><span>✏️ <b>Style menu:</b> skeletal or condensed</span><span>📝 <b>Exam Practice:</b> final-exam style questions with drawn structures</span><span>⛵ <b>Reactions:</b> practice them in <a href="https://itsdrdan.github.io/organicreactions/?course=3B&mode=pick" target="_blank" rel="noopener">Bond Voyage</a></span></div>
-<p class="tip">💡 In skeletal drawings, every corner and line end is a carbon.</p></details>
+<p class="tip">💡 In skeletal drawings, every corner and line end is a carbon.</p></details><div id="tourSlot"></div></div>
 <nav class="mode-grid station-grid" id="modeGrid" aria-label="Choose what to practice"></nav>
 <div class="topic-row" id="topicRow" role="group" aria-label="Topics"></div>
 <div class="main">
@@ -1933,6 +1935,15 @@ const vd=$('videoDetails'),pl=$('plPlayer');const loadPl=()=>{if(vd.open&&!pl.sr
 try{const sv=JSON.parse(localStorage.getItem(STKEY)||'null');if(sv&&STATIONS.some(x=>x.id===sv.st)){const T=stOf(sv.st);const pk=(sv.picks||[]).filter(id=>T.modes.includes(id));if(pk.length){state.station=T.id;state.picks=T.single?[pk[0]]:pk;state.mode=state.picks[0]}}}catch(e){}
 try{const qm=new URLSearchParams(location.search).get('mode');const T=STATIONS.find(x=>x.modes.includes(qm));if(T){state.station=T.id;state.picks=[qm];state.mode=qm}}catch(e){}
 buildModes();renderRef();renderJourney();nextQ();
+/* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= link (textbook boxes); 🧭 Tour replays it */
+if(window.ddTour)ddTour.init({id:'functionalgroups',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,auto:()=>!new URLSearchParams(location.search).has('mode'),steps:()=>[
+ ['#modeGrid','Four tiles. New? Start with <b>Spot It</b>. Tap a tile to switch any time.'],
+ ['#topicRow','Tick the topics you want. The ticked ones mix together.'],
+ ['.controls','Your settings. <b>Structure style</b> picks skeletal or condensed drawings. Some topics add a <b>Level</b> or <b>Focus</b> menu here.'],
+ ['#questionArea','Your question is here. Tap an answer, then <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
+ ['#refBtn','<b>Reference</b>: the functional groups, the oxidation ladder, and boiling point trends. Tap it any time.'],
+ ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
+ ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: the CHEM 3B video playlist.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 
 </script>
 <script id="canvasAutoResize">/* Canvas auto-resize now comes from brand/embed.js */if(window.parent!==window)document.body.classList.add('canvas-embedded');</script>
