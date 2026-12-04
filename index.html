@@ -840,7 +840,7 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
 <!--FBX:END-->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
-<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
 /* Per-choice "why" feedback from the shared question bank (itsdrdan.github.io/questionbank/whys.js).
@@ -1935,15 +1935,14 @@ const vd=$('videoDetails'),pl=$('plPlayer');const loadPl=()=>{if(vd.open&&!pl.sr
 try{const sv=JSON.parse(localStorage.getItem(STKEY)||'null');if(sv&&STATIONS.some(x=>x.id===sv.st)){const T=stOf(sv.st);const pk=(sv.picks||[]).filter(id=>T.modes.includes(id));if(pk.length){state.station=T.id;state.picks=T.single?[pk[0]]:pk;state.mode=state.picks[0]}}}catch(e){}
 try{const qm=new URLSearchParams(location.search).get('mode');const T=STATIONS.find(x=>x.modes.includes(qm));if(T){state.station=T.id;state.picks=[qm];state.mode=qm}}catch(e){}
 buildModes();renderRef();renderJourney();nextQ();
-/* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= link (textbook boxes); 🧭 Tour replays it */
+/* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= link (textbook boxes); 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'functionalgroups',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,auto:()=>!new URLSearchParams(location.search).has('mode'),steps:()=>[
  ['#modeGrid','Four tiles. New? Start with <b>Spot It</b>. Tap a tile to switch any time.'],
  ['#topicRow','Tick the topics you want. The ticked ones mix together.'],
- ['.controls','Your settings. <b>Structure style</b> picks skeletal or condensed drawings. Some topics add a <b>Level</b> or <b>Focus</b> menu here.'],
- ['#questionArea','Your question is here. Tap an answer, then <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
  ['#refBtn','<b>Reference</b>: the functional groups, the oxidation ladder, and boiling point trends. Tap it any time.'],
- ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
- ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: the CHEM 3B video playlist.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
+ ['.controls','<b>Structure style</b> picks skeletal or condensed drawings.'],
+ ['#questionArea','Your question is here. Tap an answer, then <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
+ ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 
 </script>
 <script id="canvasAutoResize">/* Canvas auto-resize now comes from brand/embed.js */if(window.parent!==window)document.body.classList.add('canvas-embedded');</script>
