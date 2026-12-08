@@ -1463,7 +1463,7 @@ function blitzFinish(){if(!BLITZ.on)return;blitzStop();const best=blitzBest(),sc
  const right=BLITZ.n-BLITZ.miss.length,acc=BLITZ.n?Math.round(100*right/BLITZ.n):0;
  journey.xp+=sc*5;journey.modes.blitz=(journey.modes.blitz||0)+right;journey.blitzBest=Math.max(journey.blitzBest||0,sc);
  BADGES.forEach(b=>{if(!journey.badges[b.id]&&b.ok(journey)){journey.badges[b.id]=1;badgeToast(b)}});jSave();renderJourney();
- if(sc>=5)confetti();mascot(isBest?'wow':'happy',4000);
+ if(sc>=5)(window.ddParty&&ddParty.big(),confetti());mascot(isBest?'wow':'happy',4000);
  const missed=BLITZ.miss.filter(m=>m.type!=='med').slice(0,6);
  $('questionArea').innerHTML=`<div class="blitz-start bz-done"><div class="bz-bolt">${isBest?'🏆':'⚡'}</div><h3>${isBest?'New best score!':'Time!'}</h3>
  <div class="bz-result"><div><b>${sc}</b>points</div><div><b>${right}/${BLITZ.n}</b>correct</div><div><b>${acc}%</b>accuracy</div><div><b>${Math.max(best,sc)}</b>best</div></div>
