@@ -1928,7 +1928,9 @@ function renderRef(){$('refBody').innerHTML=`<p class="ref-key"><b>R</b> = any c
  document.addEventListener('click',e=>{if(!pop.classList.contains('hidden')&&!pop.contains(e.target)&&e.target!==btn)setRef(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setRef(false)});}
 document.querySelectorAll('.bi-slot').forEach(e=>{e.outerHTML=BICON[e.dataset.i]||''});
-$('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=nextQ;
+/* after Check / Show answer: bring the feedback into view without pushing the question off the top (also inside Canvas) */
+const fbReveal=()=>{if(window.ddView&&$('feedback').textContent.trim())ddView.reveal($('feedback'),{keep:$('questionArea')})};
+$('checkBtn').onclick=()=>{check();fbReveal()};$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{show();fbReveal()};$('nextBtn').onclick=()=>{nextQ();if(window.ddView)ddView.toQuestion($('practice'))};/* keep the new question on screen (also inside Canvas) */
 $('questionArea').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('option')){}});
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 const vd=$('videoDetails'),pl=$('plPlayer');const loadPl=()=>{if(vd.open&&!pl.src)pl.src='https://www.youtube.com/embed/videoseries?list=PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f&rel=0'};vd.addEventListener('toggle',loadPl);loadPl();
