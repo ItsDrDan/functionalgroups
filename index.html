@@ -840,6 +840,7 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
 <!--FBX:END-->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
@@ -1849,7 +1850,7 @@ function check(){if(state.done)return;if(!state.selected){fb('bad','Choose an an
  finish()}
 function hint(){if(state.done)return;$('hintBox').textContent='💡 '+state.q.hint;$('hintBox').className='hintbox show'}
 function show(){if(state.done)return;state.revealed=true;state.selected=state.q.answer;finish()}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 const REF=[['Alkane','C–C single bonds only','-ane','propane'],['Alkene','C=C','-ene','propene'],['Alkyne','C≡C','-yne','propyne'],['Alkyl halide','C–Cl, C–Br','chloro-, bromo-','2-chloropropane'],['Alcohol','C–OH','-ol','2-propanol'],['Phenol','–OH on a benzene ring','phenol','phenol (in acetaminophen)'],['Ether','C–O–C','alkoxy- / ether','methoxyethane'],['Aldehyde','C(=O)H at chain end','-al','propanal'],['Ketone','C–C(=O)–C','-one','2-butanone'],['Carboxylic acid','–C(=O)OH','-oic acid','propanoic acid'],['Ester','–C(=O)O–C','-oate','methyl ethanoate'],['Amine','C–N (no C=O)','-amine','ethylamine'],['Amide','–C(=O)N','-amide','propanamide']];
 /* ===== Reference panel: each group drawn with R groups and correct bond angles ===== */
 const RL=34;
