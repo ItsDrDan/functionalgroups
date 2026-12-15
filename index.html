@@ -2002,4 +2002,15 @@ ms.forEach(function(s){var w=parseFloat(s.dataset.w),h=parseFloat(s.dataset.h);i
 new MutationObserver(fit).observe(area,{childList:true,subtree:true});if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);addEventListener('resize',fit);fit()})();
 </script>
 <script id="canvasAutoResize">/* Canvas auto-resize now comes from brand/embed.js */if(window.parent!==window)document.body.classList.add('canvas-embedded');</script>
+<script id="fitCond">/* Condensed formulas (e.g. CH3OCH2CH3) stay on one line: if a formula is wider than its box, its text is shrunk to fit (not below 15 px). A formula still too wide at 15 px wraps only between groups (before a C or an opening bracket, never right after one), never inside CH3. Runs after every render and on resize. */
+(function(){function fit(el){el.style.fontSize='';el.style.whiteSpace='nowrap';el.style.wordBreak='normal';el.style.minWidth='0';el.style.maxWidth='100%';
+ var w=el.clientWidth,sw=el.scrollWidth;if(!w||sw<=w+1)return;var f=parseFloat(getComputedStyle(el).fontSize)||24;el.style.fontSize=Math.max(15,Math.floor(f*w/sw*0.97))+'px';
+ if(el.scrollWidth>el.clientWidth+1){el.style.whiteSpace='normal';el.style.wordBreak='normal';el.style.overflowWrap='normal';groupBreaks(el)}}
+function groupBreaks(el){if(el.getAttribute('data-wbr'))return;el.setAttribute('data-wbr','1');var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n,i,j,t,frag;while((n=w.nextNode()))if(!n.parentNode.closest('sub,sup'))ns.push(n);
+ for(i=0;i<ns.length;i++){t=ns[i].nodeValue;if(!/[C(]/.test(t))continue;frag=document.createDocumentFragment();var start=0;for(j=1;j<t.length;j++)if((t[j]==='C'||t[j]==='(')&&t[j-1]!=='('){frag.appendChild(document.createTextNode(t.slice(start,j)));frag.appendChild(document.createElement('wbr'));start=j}
+  if(ns[i].previousSibling&&(t[0]==='C'||t[0]==='(')&&!/\($/.test(ns[i].previousSibling.textContent||''))frag.insertBefore(document.createElement('wbr'),frag.firstChild);frag.appendChild(document.createTextNode(t.slice(start)));ns[i].parentNode.replaceChild(frag,ns[i])}}
+function all(){var l=document.querySelectorAll('.condensed'),i;for(i=0;i<l.length;i++)fit(l[i])}
+var t;function later(){clearTimeout(t);t=setTimeout(all,30)}
+if(window.MutationObserver)new MutationObserver(later).observe(document.body,{childList:true,subtree:true});addEventListener('resize',later);later()})();
+</script>
 </body></html>
