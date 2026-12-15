@@ -209,6 +209,7 @@ body{background-color:#f6faf7;background-image:url("data:image/svg+xml,%3Csvg xm
 /* blitz */
 .blitz-start{text-align:center;padding:18px 10px 8px}.blitz-start h3{margin:4px 0;font-size:26px}.blitz-start p{color:var(--muted);font-size:16px;margin:4px 0 10px}
 .bz-bolt{font-size:54px;line-height:1;animation:bzpulse 1.6s ease-in-out infinite}@keyframes bzpulse{50%{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){.bz-bolt{animation:none}}
+.bz-tx{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 2px}.bz-txb{min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid #d9cdb8;background:#fff;font:inherit;font-weight:800;cursor:pointer}.bz-txb.on{background:#24324a;border-color:#24324a;color:#fff}.blitz-start .bz-txnote{font-size:13px;margin:2px 0 8px}
 .bz-rules{list-style:none;padding:0;margin:8px auto 12px;max-width:420px;text-align:left;font-weight:700;font-size:15px}.bz-rules li{background:#fff;border:1px solid #eee6d8;border-radius:12px;padding:8px 12px;margin:6px 0}
 .bz-best{font-weight:800;margin:6px 0 12px}.bz-go{min-width:220px;font-size:20px}
 .mode-xp{grid-template-columns:repeat(4,1fr)}#practice[data-mode=blitz] .statbar{display:none}
@@ -872,7 +873,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <div class="ht-step"><span class="ht-num">3</span><b>Stuck?</b><span><em>Hint</em> gives a clue. <em>Show Answer</em> explains it (no point).</span></div>
 <div class="ht-step"><span class="ht-num">4</span><b>Level up</b><span>Earn XP, streaks and badges.</span></div>
 </div>
-<div class="ht-extras"><span>🏆 <b>Challenge:</b> branched names in Name It &amp; Draw It</span><span>⚡ <b>Blitz:</b> 60-second speed round</span><span>✏️ <b>Style menu:</b> skeletal or condensed</span><span>📝 <b>Exam Practice:</b> final-exam style questions with drawn structures</span><span>⛵ <b>Reactions:</b> practice them in <a href="https://itsdrdan.github.io/organicreactions/?course=3B&mode=pick" target="_blank" rel="noopener">Bond Voyage</a></span></div>
+<div class="ht-extras"><span>🏆 <b>Challenge:</b> branched names in Name It &amp; Draw It</span><span>⚡ <b>Blitz:</b> 60-second speed round (♿ 1.5× or 2× time on its start screen)</span><span>✏️ <b>Style menu:</b> skeletal or condensed</span><span>📝 <b>Exam Practice:</b> final-exam style questions with drawn structures</span><span>⛵ <b>Reactions:</b> practice them in <a href="https://itsdrdan.github.io/organicreactions/?course=3B&mode=pick" target="_blank" rel="noopener">Bond Voyage</a></span></div>
 <div class="ht-extras"><span>🧭 <b>Order:</b> Practice tiles first, then <b>Test Yourself</b></span><span>↻ <b>Skip:</b> a different question</span><span>👀 <b>Show answer:</b> explains it, no point</span></div>
 <p class="tip">💡 In skeletal drawings, every corner and line end is a carbon.</p></div></details></div>
 <nav class="mode-grid station-grid" id="modeGrid" aria-label="Choose what to practice"></nav>
@@ -1446,16 +1447,24 @@ function genMatchBr(){const s=R.br(pickOne(Object.keys(BR_N)));const others=brDi
 
 /* ===== Blitz mode ===== */
 const BLITZ={on:false,end:0,score:0,n:0,streak:0,miss:[],timer:null,len:60,lock:false,q:null};
-const BKEY='itsdrdan-groups-blitz-best';
-const blitzBest=()=>{try{return +localStorage.getItem(BKEY)||0}catch{return 0}};
+const blitzLen=()=>60*blitzX;
+const BKEY0='itsdrdan-groups-blitz-best';
+/* ♿ extended time (equity audit 2026-12-15): 1×, 1.5× or 2× the clock, kept on this device (dd-time-x is shared with
+   other games that offer it). Each length keeps its own best score so the scores stay fair to compare. */
+const BLITZ_X=[1,1.5,2];let blitzX=(()=>{try{const v=+localStorage.getItem('dd-time-x');return BLITZ_X.includes(v)?v:1}catch{return 1}})();
+const BKEY=()=>BKEY0+(blitzX>1?'-x'+blitzX:'');
+const blitzBest=()=>{try{return +localStorage.getItem(BKEY())||0}catch{return 0}};
 function blitzStop(){BLITZ.on=false;clearInterval(BLITZ.timer);BLITZ.timer=null}
 function blitzEnter(){blitzStop();const best=blitzBest();
- $('questionArea').innerHTML=`<div class="blitz-start"><div class="bz-bolt">⚡</div><h3>Blitz: 60 seconds</h3><p>Answer as many as you can. Tap an answer and it checks right away.</p>
+ $('questionArea').innerHTML=`<div class="blitz-start"><div class="bz-bolt">⚡</div><h3>Blitz: ${blitzLen()} seconds</h3><p>Answer as many as you can. Tap an answer and it checks right away.</p>
+ <div class="bz-tx" role="radiogroup" aria-label="Time on the clock">${BLITZ_X.map(x=>`<button type="button" role="radio" aria-checked="${x===blitzX}" class="bz-txb${x===blitzX?' on':''}" data-x="${x}">${x===1?'60 s':x+'× ('+60*x+' s)'}</button>`).join('')}</div>
+ <p class="bz-txnote">♿ Extended time (DSPS): pick 1.5× or 2×. It stays on for this device.</p>
  <ul class="bz-rules"><li>✅ Right: +1 point (bonus every 5 in a row)</li><li>❌ Wrong: no penalty, but the streak resets</li><li>🎯 Mix of Spot the Group, 1°/2°/3°, Name It and Med Molecules</li></ul>
  <div class="bz-best">Your best: <b>${best}</b></div><button class="action primary bz-go" id="bzGo" type="button">Start Blitz ⚡</button></div>`;
- $('bzGo').onclick=blitzStart}
-function blitzStart(){BLITZ.on=true;BLITZ.score=0;BLITZ.n=0;BLITZ.streak=0;BLITZ.miss=[];BLITZ.end=Date.now()+BLITZ.len*1000;mascot('think',1500);
- $('questionArea').innerHTML=`<div class="bz-bar"><div class="bz-time"><div class="bz-fill" id="bzFill"></div></div><div class="bz-stats"><span class="pill">⏱ <b id="bzSec">60</b>s</span><span class="pill">⚡ <b id="bzScore">0</b></span><span class="pill">🔥 <b id="bzStreak">0</b></span></div></div><div id="bzQ"></div>`;
+ $('bzGo').onclick=blitzStart;
+ document.querySelectorAll('.bz-txb').forEach(b=>b.onclick=()=>{blitzX=+b.dataset.x;try{localStorage.setItem('dd-time-x',blitzX)}catch{}blitzEnter()})}
+function blitzStart(){BLITZ.on=true;BLITZ.score=0;BLITZ.n=0;BLITZ.streak=0;BLITZ.miss=[];BLITZ.len=blitzLen();BLITZ.end=Date.now()+BLITZ.len*1000;mascot('think',1500);
+ $('questionArea').innerHTML=`<div class="bz-bar"><div class="bz-time"><div class="bz-fill" id="bzFill"></div></div><div class="bz-stats"><span class="pill">⏱ <b id="bzSec">${BLITZ.len}</b>s</span><span class="pill">⚡ <b id="bzScore">0</b></span><span class="pill">🔥 <b id="bzStreak">0</b></span></div></div><div id="bzQ"></div>`;
  BLITZ.timer=setInterval(blitzTick,100);blitzNext()}
 function blitzTick(){const left=Math.max(0,BLITZ.end-Date.now());const f=$('bzFill');if(!f){blitzStop();return}
  f.style.width=(left/(BLITZ.len*10))+'%';f.classList.toggle('low',left<10000);$('bzSec').textContent=Math.ceil(left/1000);if(left<=0)blitzFinish()}
@@ -1470,8 +1479,8 @@ function blitzAnswer(b){if(BLITZ.lock||!BLITZ.on)return;BLITZ.lock=true;const q=
  $('bzQ').querySelectorAll('.option').forEach(x=>{x.disabled=true;if(x.dataset.key===q.answer)x.classList.add('right')});
  if(ok){BLITZ.score++;BLITZ.streak++;if(BLITZ.streak%5===0){BLITZ.score++;toast('🔥 '+BLITZ.streak+' in a row! +1 bonus')}mascot('happy',600)}
  else{b.classList.add('wrong');BLITZ.streak=0;mascot('hmm',900);const ans=q.options.find(o=>o.key===q.answer);BLITZ.miss.push({what:q.btype==='name'?'':(q.sname||''),ans:ans?ans.html:q.answer,type:q.btype})}
- $('bzScore').textContent=BLITZ.score;$('bzStreak').textContent=BLITZ.streak;setTimeout(blitzNext,ok?320:1150)}
-function blitzFinish(){if(!BLITZ.on)return;blitzStop();const best=blitzBest(),sc=BLITZ.score,isBest=sc>best;if(isBest){try{localStorage.setItem(BKEY,sc)}catch{}}
+ $('bzScore').textContent=BLITZ.score;$('bzStreak').textContent=BLITZ.streak;setTimeout(blitzNext,ok?320:1150*blitzX)}
+function blitzFinish(){if(!BLITZ.on)return;blitzStop();const best=blitzBest(),sc=BLITZ.score,isBest=sc>best;if(isBest){try{localStorage.setItem(BKEY(),sc)}catch{}}
  const right=BLITZ.n-BLITZ.miss.length,acc=BLITZ.n?Math.round(100*right/BLITZ.n):0;
  journey.xp+=sc*5;journey.modes.blitz=(journey.modes.blitz||0)+right;journey.blitzBest=Math.max(journey.blitzBest||0,sc);
  BADGES.forEach(b=>{if(!journey.badges[b.id]&&b.ok(journey)){journey.badges[b.id]=1;badgeToast(b)}});jSave();renderJourney();
@@ -1807,7 +1816,7 @@ function rollMode(){const P=state.picks.filter(id=>MODES.some(m=>m.id===id));if(
 function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html}
 function nextQ(){rollMode();if(state.mode!=='blitz'&&BLITZ.on)blitzStop();$('practice').dataset.mode=state.mode;
  const bz=state.mode==='blitz';$('refBtn').classList.toggle('hidden',bz);$('refPop').classList.add('hidden');['btnRow','hintBox','feedback'].forEach(id=>$(id).classList.toggle('hidden',bz));$('nextBtn').classList.toggle('hidden',bz);$('levelRow').classList.toggle('hidden',!['name','match'].includes(state.mode));
- if(bz){$('modeTitle').textContent='⚡ Blitz';$('styleRow').classList.add('hidden');$('medRow').classList.add('hidden');$('progressLabel').textContent='60 seconds • mixed questions • tap to answer';blitzEnter();return}
+ if(bz){$('modeTitle').textContent='⚡ Blitz';$('styleRow').classList.add('hidden');$('medRow').classList.add('hidden');$('progressLabel').textContent=blitzLen()+' seconds • mixed questions • tap to answer';blitzEnter();return}
  if(state.mode==='exam'){examEnter();return}
  let q;ddKind='';try{q=GEN[state.mode]()}catch(e){console.error(e);ddKind='';q=GEN[state.mode]()}try{q.ddItem=state.mode+'.'+(q.challenge?'challenge':(ddKind||'q'))}catch(e){}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
  $('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;$('styleRow').classList.toggle('hidden',!['spot','classify','name','props'].includes(state.mode));$('medRow').classList.toggle('hidden',state.mode!=='med');
@@ -1965,7 +1974,7 @@ try{const qm=new URLSearchParams(location.search).get('mode');const T=STATIONS.f
 buildModes();renderRef();renderJourney();nextQ();
 /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= link (textbook boxes); 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'functionalgroups',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,auto:()=>!new URLSearchParams(location.search).has('mode'),steps:()=>[
- ['#modeGrid','Four tiles, in order: <b>Practice</b> first, then <b>Test yourself</b>. New? Start with <b>Spot It</b>. Tap a tile to switch any time.'],
+ ['#modeGrid','Four tiles, in order: <b>Practice</b> first, then <b>Test yourself</b>. New? Start with <b>Spot It</b>. Tap a tile to switch any time. ♿ <b>Blitz</b> has 1.5× and 2× time on its start screen.'],
  ['#topicRow','Tick the topics you want. The ticked ones mix together.'],
  ['#refBtn','<b>Reference</b>: the functional groups, the oxidation ladder, and boiling point trends. Tap it any time.'],
  ['.controls','<b>Structure style</b> picks skeletal or condensed drawings.'],
