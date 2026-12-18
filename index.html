@@ -1464,6 +1464,8 @@ const BLITZ_X=[1,1.5,2];let blitzX=(()=>{try{const v=+localStorage.getItem('dd-t
 const BKEY=()=>BKEY0+(blitzX>1?'-x'+blitzX:'');
 const blitzBest=()=>{try{return +localStorage.getItem(BKEY())||0}catch{return 0}};
 function blitzStop(){BLITZ.on=false;clearInterval(BLITZ.timer);BLITZ.timer=null}
+/* Phone locked or app switched mid-Blitz: stop the clock, then add the time away back on (the end time is wall-clock). */
+document.addEventListener('visibilitychange',()=>{if(!BLITZ.on||!BLITZ.timer)return;if(document.hidden){if(!BLITZ.hidAt)BLITZ.hidAt=Date.now()}else if(BLITZ.hidAt){BLITZ.end+=Date.now()-BLITZ.hidAt;BLITZ.hidAt=0}});
 function blitzEnter(){blitzStop();const best=blitzBest();
  $('questionArea').innerHTML=`<div class="blitz-start"><div class="bz-bolt">⚡</div><h3>Blitz: ${blitzLen()} seconds</h3><p>Answer as many as you can. Tap an answer and it checks right away.</p>
  <div class="bz-tx" role="radiogroup" aria-label="Time on the clock">${BLITZ_X.map(x=>`<button type="button" role="radio" aria-checked="${x===blitzX}" class="bz-txb${x===blitzX?' on':''}" data-x="${x}">${x===1?'60 s':x+'× ('+60*x+' s)'}</button>`).join('')}</div>
@@ -1472,7 +1474,7 @@ function blitzEnter(){blitzStop();const best=blitzBest();
  <div class="bz-best">Your best: <b>${best}</b></div><button class="action primary bz-go" id="bzGo" type="button">Start Blitz ⚡</button></div>`;
  $('bzGo').onclick=blitzStart;
  document.querySelectorAll('.bz-txb').forEach(b=>b.onclick=()=>{blitzX=+b.dataset.x;try{localStorage.setItem('dd-time-x',blitzX)}catch{}blitzEnter()})}
-function blitzStart(){BLITZ.on=true;BLITZ.score=0;BLITZ.n=0;BLITZ.streak=0;BLITZ.miss=[];BLITZ.len=blitzLen();BLITZ.end=Date.now()+BLITZ.len*1000;mascot('think',1500);
+function blitzStart(){BLITZ.on=true;BLITZ.score=0;BLITZ.n=0;BLITZ.streak=0;BLITZ.miss=[];BLITZ.len=blitzLen();BLITZ.end=Date.now()+BLITZ.len*1000;BLITZ.hidAt=0;mascot('think',1500);
  $('questionArea').innerHTML=`<div class="bz-bar"><div class="bz-time"><div class="bz-fill" id="bzFill"></div></div><div class="bz-stats"><span class="pill">⏱ <b id="bzSec">${BLITZ.len}</b>s</span><span class="pill">⚡ <b id="bzScore">0</b></span><span class="pill">🔥 <b id="bzStreak">0</b></span></div></div><div id="bzQ"></div>`;
  BLITZ.timer=setInterval(blitzTick,100);blitzNext()}
 function blitzTick(){const left=Math.max(0,BLITZ.end-Date.now());const f=$('bzFill');if(!f){blitzStop();return}
