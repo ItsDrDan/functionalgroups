@@ -1225,7 +1225,7 @@ function brNumbering(s){const n=s.n;const opts=[0,1].map(r=>{const L=i=>r?n-i:i+
  return {best:c<=0?A:B,other:c<=0?B:A,tie:c===0}}
 function brPrefix(subs,opt){opt=opt||{};const g={};subs.forEach(x=>{(g[x.nm]=g[x.nm]||[]).push(x.loc)});
  let names=Object.keys(g).sort((a,b)=>(akey(a).localeCompare(akey(b))||a.localeCompare(b)));if(opt.reverse)names=names.reverse();
- return names.map(nm=>{const L=g[nm].sort((a,b)=>a-b);return `${L.join(',')}-${opt.noMult?'':MULT[L.length]}${nm}`}).join('-')}
+ return names.map(nm=>{const L=g[nm].sort((a,b)=>a-b);const mu=opt.noMult?'':MULT[L.length];return `${L.join(',')}-${mu}${mu&&/^(tert|sec)-/.test(nm)?'-':''}${nm}`}).join('-')}
 function brParent(s,pl,ml,nOverride){const n=nOverride||s.n,st=STX[n],k=s.k;
  switch(k){case 'alkane':case 'halide':return st+'ane';
   case 'alkene':return (n<=3?'':ml+'-')+st+'ene';case 'alkyne':return (n<=3?'':ml+'-')+st+'yne';
@@ -1452,7 +1452,7 @@ function medFact(mol,sel){const tags=mol.tags.map(t=>`<span class="medtag">${MTA
 function genMed(){const mol=medPick();const sel=medSelect(mol);const pic=`<div class="medhead"><b>${esc(mol.name)}</b><span>${esc(mol.use)}</span></div><div class="struct medstruct">${drawMed(mol,sel,{alt:mol.name+' with labeled groups'})}</div>`;const wide=pic.includes('medmol wide');
  const pic2=wide?pic.replace('struct medstruct','struct medstruct scrolly')+'<p class="scrollnote">↔ Big molecule: swipe sideways to see all of it</p>':pic;const which=sel.length>=2&&Math.random()<.4;
  if(which){const t=pickOne(sel);ddKind='label.'+t.g;return {kind:'med',noLetters:true,html:`<p class="prompt">Which label marks the <u>${MGN[t.g].toLowerCase()}</u> group?</p>${pic2}`,options:sel.map(s=>({key:s.L,html:`<span class="medopt">${medChip(s)} Label ${s.L}</span>`})),answer:t.L,hint:`You are looking for a group that ${MGD[t.g]}`,why:`Label ${t.L} is the ${MGN[t.g].toLowerCase()}: it ${MGD[t.g]}`+medFact(mol,sel),cols:sel.length}}
- const t=pickOne(sel);ddKind='group.'+t.g;const ds=shuf(MCONF[t.g]||[]).filter(x=>x!==t.g).slice(0,3);const pool=shuf(Object.keys(MGN).filter(x=>x!==t.g&&!ds.includes(x)));while(ds.length<3)ds.push(pool.pop());
+ const t=pickOne(sel);ddKind='group.'+t.g;const notWrong=x=>x===t.g||(t.g==='aromatic'&&x==='phenol'&&mol.groups.phenol);/* a ring that carries a phenol –OH: 'Phenol' is not wrong */const ds=shuf(MCONF[t.g]||[]).filter(x=>!notWrong(x)).slice(0,3);const pool=shuf(Object.keys(MGN).filter(x=>!notWrong(x)&&!ds.includes(x)));while(ds.length<3)ds.push(pool.pop());
  return {kind:'med',noLetters:true,html:`<p class="prompt">What functional group is highlighted at ${medChip(t)}?</p>${pic2}`,options:shuf([t.g,...ds]).map(o=>({key:o,html:MGN[o]})),answer:t.g,hint:MHINT[t.g]||'Look at which atoms are inside the highlight.',why:`Label ${t.L} is the ${MGN[t.g].toLowerCase()}: it ${MGD[t.g]}`+medFact(mol,sel),cols:2}}
 
 /* ===== Challenge-level generators ===== */
